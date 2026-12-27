@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Автошкола — Запись</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #1f242e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ff5722;
+      --accent-soft: rgba(255, 87, 34, 0.14);
+      --border: #2a303c;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 36px;
+    }
+
+    .container { max-width: 560px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .header h1 { margin: 0; font-size: 19px; font-weight: 700; }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(255, 87, 34, 0.35);
+      font-weight: 600;
+    }
+
+    .pickup {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px 0;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .chip {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+
+    .chip.busy {
+      opacity: 0.45;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+    .break-line {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Вождение • 50 минут</h1>
+      <span class="badge" id="dateBadge">Сегодня</span>
+    </div>
+    <div class="pickup" id="pickupNote">📍 Посадка где дворец спорта • Оплата наличными</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabStudent" onclick="switchTab('student')">Запись</button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">Импорт WhatsApp</button>
+    </div>
+
+    <div id="viewStudent">
+      <div class="card">
+        <div class="section-title">Ваши данные</div>
+        <div class="field">
+          <label for="firstName">Имя</label>
+          <input id="firstName" type="text" placeholder="Расул" autocomplete="given-name" />
+        </div>
+        <div class="field">
+          <label for="lastName">Фамилия</label>
+          <input id="lastName" type="text" placeholder="Местоев" autocomplete="family-name" />
+        </div>
+        <div class="field">
+          <label>Статус</label>
+          <div class="type-row" id="studentType">
+            <div class="chip active" data-type="Ученик">Ученик</div>
+            <div class="chip" data-type="Переподготовка">Переподготовка</div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="checkbox-row">
+            <input type="checkbox" id="theoryPassed" />
+            <span>⭐ Я уже сдал(а) теорию (приоритет)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Дата и время</div>
+        <div class="field">
+          <label for="lessonDate">Дата</label>
+          <input id="lessonDate" type="date" />
+        </div>
+        <div class="field">
+          <label>Слоты</label>
+          <div class="chips" id="timeSlots"></div>
+          <div class="break-line">12:00 — намаз / обед &nbsp;•&nbsp; 14:10 — намаз</div>
+        </div>
+        <div class="field">
+          <label for="note">Комментарий (необязательно)</label>
+          <input id="note" type="text" placeholder="Например: подг. к экз." />
+        </div>
+      </div>
+
+      <button class="btn" onclick="submitBooking()">Записаться</button>
+      <div class="hint" id="daysHint">Отмена минимум за 1 час. При опоздании откатываете оставшееся время.</div>
+    </div>
+
+    <div id="viewAdmin" class="hidden">
+      <div class="card">
+        <div class="section-title">Импорт расписания из WhatsApp</div>
+        <div class="field">
+          <label for="bulkDate">Дата по умолчанию</label>
+          <input id="bulkDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="bulkText">Вставьте сообщение целиком</label>
+          <textarea id="bulkText" placeholder="*ПОНЕДЕЛЬНИК 21 ДЕКАБРЯ*
+1️⃣*9:30*
+2️⃣*10:20 *Местоев Расул*"></textarea>
+        </div>
+        <button class="btn" onclick="submitBulkImport()">Импортировать всех</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const WEEKDAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatRuDate(iso) {
+      if (!iso) return 'Сегодня';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    let appState = {
+      pickup: 'Посадка где дворец спорта',
+      slots: ['09:30', '10:20', '11:10', '13:20', '14:30', '15:20', '16:20'],
+      booked: {},
+      blocked: {},
+      allowed_days: [4, 5, 6],
+      today: getTodayISO(),
+    };
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawData = params.get('data');
+      if (rawData) {
+        const parsed = JSON.parse(rawData);
+        appState = { ...appState, ...parsed };
+      }
+    } catch (e) {
+      console.warn('JSON state parse error:', e);
+    }
+
+    document.getElementById('pickupNote').textContent = `📍 ${appState.pickup} • Оплата наличными`;
+    if (Array.isArray(appState.allowed_days)) {
+      const txt = appState.allowed_days.length === 7
+        ? 'каждый день'
+        : appState.allowed_days.map(i => WEEKDAYS_SHORT[i]).join(', ');
+      document.getElementById('daysHint').textContent =
+        `Дни записи: ${txt}. Отмена минимум за 1 час.`;
+    }
+
+    const lessonDateInput = document.getElementById('lessonDate');
+    const bulkDateInput = document.getElementById('bulkDate');
+    const dateBadge = document.getElementById('dateBadge');
+    const timeSlotsEl = document.getElementById('timeSlots');
+
+    lessonDateInput.value = appState.today || getTodayISO();
+    bulkDateInput.value = appState.today || getTodayISO();
+    dateBadge.textContent = formatRuDate(lessonDateInput.value);
+
+    let selectedType = 'Ученик';
+    let selectedTime = '';
+
+    function renderSlots() {
+      const dateKey = lessonDateInput.value;
+      const busyForDay = (appState.booked && appState.booked[dateKey]) ? appState.booked[dateKey] : {};
+      const blockedForDay = (appState.blocked && appState.blocked[dateKey]) ? appState.blocked[dateKey] : [];
+      const dayClosed = blockedForDay.includes('ALL');
+
+      timeSlotsEl.innerHTML = '';
+      let firstFree = '';
+
+      appState.slots.forEach((slot) => {
+        const isBusy = dayClosed || Boolean(busyForDay[slot]) || blockedForDay.includes(slot);
+        const chip = document.createElement('div');
+        chip.className = 'chip' + (isBusy ? ' busy' : '');
+        chip.textContent = slot;
+        if (!isBusy) {
+          if (!firstFree) firstFree = slot;
+          if (selectedTime === slot) chip.classList.add('active');
+          chip.addEventListener('click', () => {
+            document.querySelectorAll('#timeSlots .chip').forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            selectedTime = slot;
+          });
+        }
+        timeSlotsEl.appendChild(chip);
+      });
+
+      if (!selectedTime || dayClosed || busyForDay[selectedTime] || blockedForDay.includes(selectedTime)) {
+        selectedTime = firstFree;
+        if (firstFree) {
+          const target = Array.from(timeSlotsEl.children).find((el) => el.textContent === firstFree);
+          if (target) target.classList.add('active');
+        }
+      }
+    }
+
+    lessonDateInput.addEventListener('change', () => {
+      dateBadge.textContent = formatRuDate(lessonDateInput.value);
+      selectedTime = '';
+      renderSlots();
+    });
+
+    document.querySelectorAll('#studentType .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#studentType .chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedType = chip.dataset.type;
+      });
+    });
+
+    renderSlots();
+
+    function switchTab(tab) {
+      const isStudent = tab === 'student';
+      document.getElementById('tabStudent').classList.toggle('active', isStudent);
+      document.getElementById('tabAdmin').classList.toggle('active', !isStudent);
+      document.getElementById('viewStudent').classList.toggle('hidden', !isStudent);
+      document.getElementById('viewAdmin').classList.toggle('hidden', isStudent);
+    }
+
+    function showAlert(msg) {
+      if (tg && tg.showAlert) tg.showAlert(msg);
+      else alert(msg);
+    }
+
+    function sendData(payload) {
+      const raw = JSON.stringify(payload);
+      if (tg && tg.sendData) tg.sendData(raw);
+      else showAlert('Предпросмотр:\n' + raw);
+    }
+
+    function submitBooking() {
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const date = lessonDateInput.value;
+      const note = document.getElementById('note').value.trim();
+      const theoryPassed = document.getElementById('theoryPassed').checked;
+
+      if (!firstName || !lastName) { showAlert('Введите имя и фамилию.'); return; }
+      if (!date) { showAlert('Выберите дату.'); return; }
+      if (!selectedTime) { showAlert('Нет свободного времени на эту дату.'); return; }
+
+      sendData({
+        action: 'book',
+        first_name: firstName,
+        last_name: lastName,
+        student_type: selectedType,
+        theory_passed: theoryPassed,
+        date,
+        time: selectedTime,
+        note
+      });
+    }
+
+    function submitBulkImport() {
+      const text = document.getElementById('bulkText').value.trim();
+      if (!text) { showAlert('Вставьте текст сообщения.'); return; }
+      sendData({
+        action: 'bulk_import',
+        default_date: bulkDateInput.value || getTodayISO(),
+        raw_text: text
+      });
+    }
+  </script>
+</body>
+</html>
